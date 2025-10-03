@@ -1,0 +1,60 @@
+import { DatabaseService } from "src/database/database.service";
+
+import { ConflictException, Injectable } from "@nestjs/common";
+
+import { CreateIngredientDto } from "./dto/create-ingredient.dto";
+import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
+
+@Injectable()
+export class IngredientsService {
+  constructor(private database: DatabaseService) {}
+
+  async create(createIngredientDto: CreateIngredientDto) {
+    if (
+      (await this.database.ingredient.findFirst({
+        where: { name: createIngredientDto.name },
+      })) === null
+    ) {
+      throw new ConflictException("Ingredient with this name already exists");
+    }
+
+    return this.database.ingredient.create({
+      data: {
+        name: createIngredientDto.name,
+        description: createIngredientDto.description,
+        alcoholic: (createIngredientDto.percentage ?? 0) > 0,
+        percentage: createIngredientDto.percentage ?? 0,
+        imageUrl: createIngredientDto.imageUrl,
+      },
+    });
+  }
+
+  async findAll() {
+    return this.database.ingredient.findMany();
+  }
+
+  async findOne(id: number) {
+    return this.database.ingredient.findUnique({
+      where: { id },
+    });
+  }
+
+  async update(id: number, updateIngredientDto: UpdateIngredientDto) {
+    return this.database.ingredient.update({
+      where: { id },
+      data: {
+        name: updateIngredientDto.name,
+        description: updateIngredientDto.description,
+        alcoholic: (updateIngredientDto.percentage ?? 0) > 0,
+        percentage: updateIngredientDto.percentage ?? 0,
+        imageUrl: updateIngredientDto.imageUrl,
+      },
+    });
+  }
+
+  async remove(id: number) {
+    return this.database.ingredient.delete({
+      where: { id },
+    });
+  }
+}

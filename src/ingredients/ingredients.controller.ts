@@ -1,0 +1,99 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from "@nestjs/common";
+import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+
+import { CreateIngredientDto } from "./dto/create-ingredient.dto";
+import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
+import { Ingredient } from "./entities/ingredient.entity";
+import { IngredientsService } from "./ingredients.service";
+
+@Controller("ingredients")
+@ApiTags("ingredients")
+export class IngredientsController {
+  constructor(private readonly ingredientsService: IngredientsService) {}
+
+  @Post()
+  @ApiOperation({
+    summary: "Create ingredient",
+    description: "Create a new ingredient in the database.",
+  })
+  @ApiResponse({
+    status: 201,
+    description: "The ingredient has been successfully created.",
+    type: Ingredient,
+  })
+  @ApiResponse({
+    status: 409,
+    description: "Ingredient with this name already exists",
+  })
+  async create(@Body() createIngredientDto: CreateIngredientDto) {
+    return this.ingredientsService.create(createIngredientDto);
+  }
+
+  @Get()
+  @ApiOperation({
+    summary: "Get all ingredients",
+    description: "Retrieve a list of all ingredients from the database.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "The list of ingredients has been successfully retrieved.",
+    type: [Ingredient],
+  })
+  async findAll() {
+    return this.ingredientsService.findAll();
+  }
+
+  @Get(":id")
+  @ApiOperation({
+    summary: "Get ingredient by ID",
+    description: "Retrieve a specific ingredient by its ID.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "The ingredient has been successfully retrieved.",
+    type: Ingredient,
+  })
+  async findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.ingredientsService.findOne(id);
+  }
+
+  @Patch(":id")
+  @ApiOperation({
+    summary: "Update ingredient",
+    description: "Update an existing ingredient in the database.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "The ingredient has been successfully updated.",
+    type: Ingredient,
+  })
+  async update(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() updateIngredientDto: UpdateIngredientDto,
+  ) {
+    return this.ingredientsService.update(id, updateIngredientDto);
+  }
+
+  @Delete(":id")
+  @ApiOperation({
+    summary: "Delete ingredient",
+    description: "Delete an ingredient from the database.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "The ingredient has been successfully deleted.",
+    type: Ingredient,
+  })
+  async remove(@Param("id", ParseIntPipe) id: number) {
+    return this.ingredientsService.remove(id);
+  }
+}
