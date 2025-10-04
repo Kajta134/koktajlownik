@@ -1,10 +1,18 @@
-import { Ingredient } from "@prisma/client";
+import { Cocktail, Ingredient } from "@prisma/client";
 import { DatabaseService } from "src/database/database.service";
 import { IngredientsService } from "src/ingredients/ingredients.service";
 
-import { Injectable } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 
 import { CreateCocktailDto } from "./dto/create-cocktail.dto";
+import {
+  IngredientResponseDTO,
+  ResponseCocktailDto,
+} from "./dto/responce-cocktail.dto";
 import { UpdateCocktailDto } from "./dto/update-cocktail.dto";
 
 @Injectable()
@@ -15,6 +23,13 @@ export class CocktailsService {
   ) {}
 
   async create(createCocktailDto: CreateCocktailDto) {
+    if (
+      (await this.database.cocktail.findUnique({
+        where: { name: createCocktailDto.name },
+      })) !== null
+    ) {
+      throw new ConflictException("Cocktail with this name already exists");
+    }
     const cocktail = await this.database.cocktail.create({
       data: {
         name: createCocktailDto.name,
@@ -59,10 +74,37 @@ export class CocktailsService {
     return this.database.cocktail.findMany();
   }
 
-  async findOne(id: number) {
-    return this.database.cocktail.findUnique({
+  async findOne(id: number): Promise<ResponseCocktailDto> {
+    const cocktail: Cocktail | null = await this.database.cocktail.findUnique({
       where: { id },
     });
+    if (cocktail === null) {
+      throw new NotFoundException("Cocktail not found");
+    }
+    const ingredients = await this.database.ingredientCocktail.findMany({
+      where: { cocktailId: id },
+      include: { ingredient: true },
+    });
+    let mappedIngredients: IngredientResponseDTO[] = [];
+    if (ingredients.length > 0) {
+      mappedIngredients = ingredients.map((ic) => ({
+        id: ic.ingredient.id,
+        name: ic.ingredient.name,
+        amount: ic.amount,
+        alcoholic: ic.ingredient.alcoholic,
+        percentage: ic.ingredient.percentage,
+        imageUrl: ic.ingredient.imageUrl,
+      }));
+    }
+    return {
+      id: cocktail.id,
+      name: cocktail.name,
+      category: cocktail.category,
+      instructions: cocktail.instructions,
+      imageUrl: cocktail.imageUrl,
+      alcoholic: cocktail.alcoholic,
+      ingredients: mappedIngredients,
+    };
   }
 
   async update(id: number, updateCocktailDto: UpdateCocktailDto) {
@@ -78,6 +120,13 @@ export class CocktailsService {
   }
 
   async remove(id: number) {
+    if (
+      (await this.database.cocktail.findUnique({
+        where: { id },
+      })) === null
+    ) {
+      throw new NotFoundException("Cocktail not found");
+    }
     return this.database.cocktail.delete({
       where: { id },
     });

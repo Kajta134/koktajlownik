@@ -12,7 +12,6 @@ import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { CreateIngredientDto } from "./dto/create-ingredient.dto";
 import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
-import { Ingredient } from "./entities/ingredient.entity";
 import { IngredientsService } from "./ingredients.service";
 
 @Controller("ingredients")
@@ -28,7 +27,6 @@ export class IngredientsController {
   @ApiResponse({
     status: 201,
     description: "The ingredient has been successfully created.",
-    type: Ingredient,
   })
   @ApiResponse({
     status: 409,
@@ -46,7 +44,6 @@ export class IngredientsController {
   @ApiResponse({
     status: 200,
     description: "The list of ingredients has been successfully retrieved.",
-    type: [Ingredient],
   })
   async findAll() {
     return this.ingredientsService.findAll();
@@ -60,7 +57,6 @@ export class IngredientsController {
   @ApiResponse({
     status: 200,
     description: "The ingredient has been successfully retrieved.",
-    type: Ingredient,
   })
   async findOne(@Param("id", ParseIntPipe) id: number) {
     return this.ingredientsService.findOne(id);
@@ -74,7 +70,6 @@ export class IngredientsController {
   @ApiResponse({
     status: 200,
     description: "The ingredient has been successfully updated.",
-    type: Ingredient,
   })
   async update(
     @Param("id", ParseIntPipe) id: number,
@@ -91,7 +86,6 @@ export class IngredientsController {
   @ApiResponse({
     status: 200,
     description: "The ingredient has been successfully deleted.",
-    type: Ingredient,
   })
   async remove(@Param("id", ParseIntPipe) id: number) {
     return this.ingredientsService.remove(id);
