@@ -1,4 +1,4 @@
-import { Cocktail, Ingredient } from "@prisma/client";
+import { Cocktail, Ingredient, IngredientCocktail } from "@prisma/client";
 import { DatabaseService } from "src/database/database.service";
 import { IngredientsService } from "src/ingredients/ingredients.service";
 
@@ -50,20 +50,20 @@ export class CocktailsService {
           amount: ingredient.amount,
         },
       });
-
-      await this.database.cocktail.update({
-        where: { id: cocktail.id },
-        data: {
-          alcoholic:
-            (await this.database.ingredientCocktail.findFirst({
-              where: {
-                cocktailId: cocktail.id,
-                ingredient: { alcoholic: true },
-              },
-            })) !== null,
-        },
-      });
     }
+
+    await this.database.cocktail.update({
+      where: { id: cocktail.id },
+      data: {
+        alcoholic:
+          (await this.database.ingredientCocktail.findFirst({
+            where: {
+              cocktailId: cocktail.id,
+              ingredient: { alcoholic: true },
+            },
+          })) !== null,
+      },
+    });
 
     return this.database.cocktail.findUnique({
       where: { id: cocktail.id },
@@ -129,6 +129,80 @@ export class CocktailsService {
     }
     return this.database.cocktail.delete({
       where: { id },
+    });
+  }
+
+  async addManyIngredients(
+    cocktailId: number,
+    ingredients: { id: number; amount: string }[],
+  ) {
+    const cocktail = await this.database.cocktail.findUnique({
+      where: { id: cocktailId },
+    });
+    if (cocktail === null) {
+      throw new NotFoundException("Cocktail not found");
+    }
+
+    for (const ingredient of ingredients) {
+      await this.ingredientService.findOne(ingredient.id);
+
+      await this.database.ingredientCocktail.create({
+        data: {
+          ingredientId: ingredient.id,
+          cocktailId,
+          amount: ingredient.amount,
+        },
+      });
+    }
+    return this.findOne(cocktailId);
+  }
+
+  async addIngredient(
+    cocktailId: number,
+    ingredientId: number,
+    amount: string,
+  ) {
+    const cocktail = await this.database.cocktail.findUnique({
+      where: { id: cocktailId },
+    });
+    if (cocktail === null) {
+      throw new NotFoundException("Cocktail not found");
+    }
+
+    await this.ingredientService.findOne(ingredientId);
+
+    await this.database.ingredientCocktail.create({
+      data: {
+        cocktailId,
+        ingredientId,
+        amount,
+      },
+    });
+    return this.findOne(cocktailId);
+  }
+  async removeIngredient(
+    cocktailId: number,
+    ingredientId: number,
+  ): Promise<IngredientCocktail> {
+    const ingredientCocktail =
+      await this.database.ingredientCocktail.findUnique({
+        where: {
+          cocktailId_ingredientId: {
+            cocktailId,
+            ingredientId,
+          },
+        },
+      });
+    if (ingredientCocktail === null) {
+      throw new NotFoundException("Ingredient in cocktail not found");
+    }
+    return await this.database.ingredientCocktail.delete({
+      where: {
+        cocktailId_ingredientId: {
+          cocktailId,
+          ingredientId,
+        },
+      },
     });
   }
 }

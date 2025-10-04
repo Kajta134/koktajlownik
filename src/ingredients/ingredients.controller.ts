@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -20,6 +22,7 @@ export class IngredientsController {
   constructor(private readonly ingredientsService: IngredientsService) {}
 
   @Post()
+  @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: "Create ingredient",
     description: "Create a new ingredient in the database.",
@@ -37,6 +40,7 @@ export class IngredientsController {
   }
 
   @Get()
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get all ingredients",
     description: "Retrieve a list of all ingredients from the database.",
@@ -50,6 +54,7 @@ export class IngredientsController {
   }
 
   @Get(":id")
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get ingredient by ID",
     description: "Retrieve a specific ingredient by its ID.",
@@ -63,6 +68,7 @@ export class IngredientsController {
   }
 
   @Patch(":id")
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Update ingredient",
     description: "Update an existing ingredient in the database.",
@@ -79,6 +85,7 @@ export class IngredientsController {
   }
 
   @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Delete ingredient",
     description: "Delete an ingredient from the database.",
