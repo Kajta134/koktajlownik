@@ -58,12 +58,16 @@ export class FilterIngredientDto {
   @Type(() => Date)
   updatedAt?: Date;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    enum: ["id", "name", "alcoholic", "percentage", "createdAt", "updatedAt"],
+  })
   @IsOptional()
   @IsIn(["id", "name", "alcoholic", "percentage", "createdAt", "updatedAt"])
   sortBy?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    enum: ["asc", "desc"],
+  })
   @IsOptional()
   @IsIn(["asc", "desc"])
   order?: "asc" | "desc";

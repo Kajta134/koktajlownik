@@ -11,11 +11,13 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { CocktailsService } from "./cocktails.service";
 import { CreateCocktailDto } from "./dto/create-cocktail.dto";
+import { FilterCocktailDto } from "./dto/filter-cocktail.dto";
 import { ResponseCocktailDto } from "./dto/responce-cocktail.dto";
 import { UpdateAmountDto } from "./dto/update-amount.dto";
 import { UpdateCocktailDto } from "./dto/update-cocktail.dto";
@@ -58,8 +60,8 @@ export class CocktailsController {
     status: 200,
     description: "The list of cocktails has been successfully retrieved.",
   })
-  async findAll() {
-    return this.cocktailsService.findAll();
+  async findAll(@Query() query: FilterCocktailDto) {
+    return this.cocktailsService.findAll(query);
   }
 
   @Get(":id")

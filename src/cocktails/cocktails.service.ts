@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 
 import { CreateCocktailDto } from "./dto/create-cocktail.dto";
+import { FilterCocktailDto } from "./dto/filter-cocktail.dto";
 import {
   IngredientResponseDTO,
   ResponseCocktailDto,
@@ -70,8 +71,20 @@ export class CocktailsService {
     });
   }
 
-  async findAll() {
-    return this.database.cocktail.findMany();
+  async findAll(query: FilterCocktailDto) {
+    return this.database.cocktail.findMany({
+      where: {
+        ...(query.id !== undefined && { id: query.id }),
+        ...(query.name !== undefined && { name: { contains: query.name } }),
+        ...(query.category !== undefined && { category: query.category }),
+        ...(query.alcoholic !== undefined && { alcoholic: query.alcoholic }),
+        ...(query.createdAt !== undefined && { createdAt: query.createdAt }),
+        ...(query.updatedAt !== undefined && { updatedAt: query.updatedAt }),
+      },
+      orderBy: {
+        [query.sortBy ?? "id"]: query.order ?? "asc",
+      },
+    });
   }
 
   async findOne(id: number): Promise<ResponseCocktailDto> {
