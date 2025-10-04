@@ -36,7 +36,6 @@ export class IngredientsService {
   }
 
   async findAll(query: FilterIngredientDto) {
-    console.log("alcoholic:", query.alcoholic, typeof query.alcoholic);
     return this.database.ingredient.findMany({
       where: {
         ...(query.id !== undefined && { id: query.id }),
