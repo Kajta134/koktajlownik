@@ -9,5 +9,6 @@ import { IngredientsService } from "./ingredients.service";
   controllers: [IngredientsController],
   providers: [IngredientsService],
   imports: [DatabaseModule],
+  exports: [IngredientsService],
 })
 export class IngredientsModule {}

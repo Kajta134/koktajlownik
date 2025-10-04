@@ -1,4 +1,5 @@
 import { DatabaseModule } from "src/database/database.module";
+import { IngredientsModule } from "src/ingredients/ingredients.module";
 
 import { Module } from "@nestjs/common";
 
@@ -8,6 +9,6 @@ import { CocktailsService } from "./cocktails.service";
 @Module({
   controllers: [CocktailsController],
   providers: [CocktailsService],
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, IngredientsModule],
 })
 export class CocktailsModule {}

@@ -16,7 +16,7 @@ import { Ingredient } from "./entities/ingredient.entity";
 import { IngredientsService } from "./ingredients.service";
 
 @Controller("ingredients")
-@ApiTags("ingredients")
+@ApiTags("Ingredients")
 export class IngredientsController {
   constructor(private readonly ingredientsService: IngredientsService) {}
 

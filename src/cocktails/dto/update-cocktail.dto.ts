@@ -1,5 +1,12 @@
 import { PartialType } from "@nestjs/swagger";
 
-import { CreateCocktailDto } from "./create-cocktail.dto";
+export class CreateCocktailDtoWithoutIngredients {
+  name: string;
+  category: string;
+  instructions: string;
+  imageUrl: string;
+}
 
-export class UpdateCocktailDto extends PartialType(CreateCocktailDto) {}
+export class UpdateCocktailDto extends PartialType(
+  CreateCocktailDtoWithoutIngredients,
+) {}

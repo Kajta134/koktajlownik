@@ -1,6 +1,11 @@
+import { Ingredient } from "@prisma/client";
 import { DatabaseService } from "src/database/database.service";
 
-import { ConflictException, Injectable } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 
 import { CreateIngredientDto } from "./dto/create-ingredient.dto";
 import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
@@ -9,7 +14,7 @@ import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
 export class IngredientsService {
   constructor(private database: DatabaseService) {}
 
-  async create(createIngredientDto: CreateIngredientDto) {
+  async create(createIngredientDto: CreateIngredientDto): Promise<Ingredient> {
     if (
       (await this.database.ingredient.findFirst({
         where: { name: createIngredientDto.name },
@@ -33,10 +38,16 @@ export class IngredientsService {
     return this.database.ingredient.findMany();
   }
 
-  async findOne(id: number) {
-    return this.database.ingredient.findUnique({
+  async findOne(id: number): Promise<Ingredient> {
+    const ingredient = await this.database.ingredient.findUnique({
       where: { id },
     });
+    if (ingredient === null) {
+      throw new NotFoundException(
+        `Ingredient with id ${id.toString()} not found`,
+      );
+    }
+    return ingredient;
   }
 
   async update(id: number, updateIngredientDto: UpdateIngredientDto) {

@@ -19,14 +19,14 @@ model Cocktail {
   category    String
   instructions String
   alcoholic  Boolean
-  CreatedAt  DateTime  @default(now())
+  createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
-  image      String?
+  imageUrl   String?
 
-  IngedientCocktail IngedientCocktail[]
+  ingredientCocktail IngredientCocktail[]
 }
 
-model IngedientCocktail {
+model IngredientCocktail {
   id           Int       @id @default(autoincrement())
   cocktailId   Int
   ingredientId Int
@@ -52,7 +52,7 @@ model Ingredient {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
-  IngedientCocktail IngedientCocktail[]
+  ingredientCocktail IngredientCocktail[]
 }
 
 

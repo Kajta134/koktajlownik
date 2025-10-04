@@ -1,6 +1,6 @@
-import { Logger } from "@nestjs/common";
+import { PrismaClient } from "@prisma/client";
 
-import { PrismaClient } from "../generated/prisma";
+import { Logger } from "@nestjs/common";
 
 const prisma = new PrismaClient();
 
@@ -61,7 +61,7 @@ async function main() {
       instructions:
         "Muddle mint leaves with sugar syrup and lime juice. Add rum, ice, and top with soda water.",
       alcoholic: true,
-      image: "https://example.com/mojito.jpg",
+      imageUrl: "https://example.com/mojito.jpg",
     },
   });
 
@@ -72,11 +72,11 @@ async function main() {
       instructions:
         "Shake vodka and lime juice with ice and strain into a glass.",
       alcoholic: true,
-      image: "https://example.com/vodka-lime.jpg",
+      imageUrl: "https://example.com/vodka-lime.jpg",
     },
   });
 
-  await prisma.ingedientCocktail.createMany({
+  await prisma.ingredientCocktail.createMany({
     data: [
       { cocktailId: mojito.id, ingredientId: rum.id, amount: "50ml" },
       { cocktailId: mojito.id, ingredientId: limeJuice.id, amount: "25ml" },
