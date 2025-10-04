@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 
 import { CreateIngredientDto } from "./dto/create-ingredient.dto";
+import { FilterIngredientDto } from "./dto/filter-ingredient.dto";
 import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
 
 @Injectable()
@@ -34,8 +35,23 @@ export class IngredientsService {
     });
   }
 
-  async findAll() {
-    return this.database.ingredient.findMany();
+  async findAll(query: FilterIngredientDto) {
+    console.log("alcoholic:", query.alcoholic, typeof query.alcoholic);
+    return this.database.ingredient.findMany({
+      where: {
+        ...(query.id !== undefined && { id: query.id }),
+        ...(query.name !== undefined && {
+          name: { contains: query.name, mode: "insensitive" },
+        }),
+        ...(query.alcoholic !== undefined && { alcoholic: query.alcoholic }),
+        ...(query.percentage !== undefined && { percentage: query.percentage }),
+        ...(query.createdAt !== undefined && { createdAt: query.createdAt }),
+        ...(query.updatedAt !== undefined && { updatedAt: query.updatedAt }),
+      },
+      orderBy: {
+        [query.sortBy ?? "id"]: query.order ?? "asc",
+      },
+    });
   }
 
   async findOne(id: number): Promise<Ingredient> {

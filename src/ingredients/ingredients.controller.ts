@@ -9,10 +9,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { CreateIngredientDto } from "./dto/create-ingredient.dto";
+import { FilterIngredientDto } from "./dto/filter-ingredient.dto";
 import { UpdateIngredientDto } from "./dto/update-ingredient.dto";
 import { IngredientsService } from "./ingredients.service";
 
@@ -49,8 +51,8 @@ export class IngredientsController {
     status: 200,
     description: "The list of ingredients has been successfully retrieved.",
   })
-  async findAll() {
-    return this.ingredientsService.findAll();
+  async findAll(@Query() query: FilterIngredientDto) {
+    return this.ingredientsService.findAll(query);
   }
 
   @Get(":id")
