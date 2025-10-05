@@ -3,6 +3,7 @@ import {
   IsBoolean,
   IsDate,
   IsIn,
+  IsNumber,
   IsNumberString,
   IsOptional,
   IsString,
@@ -14,7 +15,8 @@ import { ApiPropertyOptional } from "@nestjs/swagger";
 export class FilterIngredientDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsNumberString()
+  @IsNumber()
+  @Type(() => Number)
   id?: number;
 
   @ApiPropertyOptional()
@@ -43,7 +45,8 @@ export class FilterIngredientDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsNumberString()
+  @IsNumber()
+  @Type(() => Number)
   percentage?: number;
 
   @ApiPropertyOptional()
@@ -57,6 +60,16 @@ export class FilterIngredientDto {
   @IsDate()
   @Type(() => Date)
   updatedAt?: Date;
+
+  @ApiPropertyOptional({
+    description:
+      "Return only ingredients which are part of the cocktail with the given ID",
+    example: 1,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  cocktailsId?: number;
 
   @ApiPropertyOptional({
     enum: ["id", "name", "alcoholic", "percentage", "createdAt", "updatedAt"],

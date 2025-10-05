@@ -46,6 +46,13 @@ export class IngredientsService {
         ...(query.percentage !== undefined && { percentage: query.percentage }),
         ...(query.createdAt !== undefined && { createdAt: query.createdAt }),
         ...(query.updatedAt !== undefined && { updatedAt: query.updatedAt }),
+        ...(query.cocktailsId !== undefined && {
+          ingredientCocktail: {
+            some: {
+              cocktailId: query.cocktailsId,
+            },
+          },
+        }),
       },
       orderBy: {
         [query.sortBy ?? "id"]: query.order ?? "asc",
