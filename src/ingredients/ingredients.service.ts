@@ -19,7 +19,7 @@ export class IngredientsService {
     if (
       (await this.database.ingredient.findFirst({
         where: { name: createIngredientDto.name },
-      })) === null
+      })) != null
     ) {
       throw new ConflictException("Ingredient with this name already exists");
     }
