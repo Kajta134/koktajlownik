@@ -31,43 +31,54 @@ export class CocktailsService {
     ) {
       throw new ConflictException("Cocktail with this name already exists");
     }
-    const cocktail = await this.database.cocktail.create({
-      data: {
-        name: createCocktailDto.name,
-        category: createCocktailDto.category,
-        instructions: createCocktailDto.instructions,
-        imageUrl: createCocktailDto.imageUrl,
-        alcoholic: false,
-      },
-    });
 
-    for (const ingredient of createCocktailDto.ingredients) {
-      const foundIngredient: Ingredient | null =
-        await this.ingredientService.findOne(ingredient.id);
-      await this.database.ingredientCocktail.create({
+    return this.database.$transaction(async (database) => {
+      const cocktail = await database.cocktail.create({
         data: {
-          ingredientId: foundIngredient.id,
-          cocktailId: cocktail.id,
-          amount: ingredient.amount,
+          name: createCocktailDto.name,
+          category: createCocktailDto.category,
+          instructions: createCocktailDto.instructions,
+          imageUrl: createCocktailDto.imageUrl,
+          alcoholic: false,
         },
       });
-    }
 
-    await this.database.cocktail.update({
-      where: { id: cocktail.id },
-      data: {
-        alcoholic:
-          (await this.database.ingredientCocktail.findFirst({
-            where: {
-              cocktailId: cocktail.id,
-              ingredient: { alcoholic: true },
-            },
-          })) !== null,
-      },
-    });
+      for (const ingredient of createCocktailDto.ingredients) {
+        const foundIngredient: Ingredient | null =
+          await database.ingredient.findUnique({
+            where: { id: ingredient.id },
+          });
 
-    return this.database.cocktail.findUnique({
-      where: { id: cocktail.id },
+        if (foundIngredient === null) {
+          throw new NotFoundException(
+            `Ingredient with id ${ingredient.id.toString()} not found`,
+          );
+        }
+        await database.ingredientCocktail.create({
+          data: {
+            ingredientId: foundIngredient.id,
+            cocktailId: cocktail.id,
+            amount: ingredient.amount,
+          },
+        });
+      }
+
+      await database.cocktail.update({
+        where: { id: cocktail.id },
+        data: {
+          alcoholic:
+            (await database.ingredientCocktail.findFirst({
+              where: {
+                cocktailId: cocktail.id,
+                ingredient: { alcoholic: true },
+              },
+            })) !== null,
+        },
+      });
+
+      return database.cocktail.findUnique({
+        where: { id: cocktail.id },
+      });
     });
   }
 
