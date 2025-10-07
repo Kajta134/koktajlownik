@@ -5,7 +5,6 @@ import {
   PrismaClient,
 } from "@prisma/client";
 import { DatabaseService } from "src/database/database.service";
-import { IngredientsService } from "src/ingredients/ingredients.service";
 
 import {
   ConflictException,
@@ -23,10 +22,7 @@ import { UpdateCocktailDto } from "./dto/update-cocktail.dto";
 
 @Injectable()
 export class CocktailsService {
-  constructor(
-    private database: DatabaseService,
-    private ingredientService: IngredientsService,
-  ) {}
+  constructor(private database: DatabaseService) {}
 
   async create(createCocktailDto: CreateCocktailDto) {
     if (
@@ -47,6 +43,7 @@ export class CocktailsService {
           alcoholic: false,
         },
       });
+
       for (const ingredient of createCocktailDto.ingredients) {
         const foundIngredient: Ingredient | null =
           await database.ingredient.findUnique({
@@ -208,7 +205,9 @@ export class CocktailsService {
       throw new NotFoundException("Cocktail not found");
     }
 
-    await this.ingredientService.findOne(ingredientId);
+    await this.database.ingredient.findUnique({
+      where: { id: ingredientId },
+    });
     return this.database.$transaction(async (database: PrismaClient) => {
       await database.ingredientCocktail.create({
         data: {
