@@ -27,6 +27,7 @@ describe("CocktailsService", () => {
       create: jest.fn(),
       findMany: jest.fn(),
       findFirst: jest.fn(),
+      deleteMany: jest.fn(),
     },
     $transaction: jest.fn(),
   };
@@ -278,5 +279,59 @@ describe("CocktailsService", () => {
     expect(mockDatabaseService.cocktail.delete).toHaveBeenCalledWith({
       where: { id: cocktailId },
     });
+  });
+
+  it("adds many ingredients to Cocktail", async () => {
+    const cocktailId = 1;
+    const ingredients = [
+      { id: 1, amount: "50ml" },
+      { id: 2, amount: "30ml" },
+    ];
+
+    mockDatabaseService.cocktail.findUnique.mockResolvedValue({
+      id: cocktailId,
+      name: "Mojito",
+      category: "Cocktail",
+      instructions: "Mix ingredients",
+      imageUrl: "http://example.com/mojito.jpg",
+      alcoholic: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    mockDatabaseService.ingredient.findUnique.mockResolvedValue(
+      ({ where: { id: number } }) => {
+        return {
+          id: 1,
+          name: "Rum",
+          description: "A type of liquor",
+          percentage: 40,
+          imageUrl: "http://example.com/rum.jpg",
+          alcoholic: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+      },
+    );
+
+    mockDatabaseService.ingredientCocktail.create.mockResolvedValue({});
+
+    mockDatabaseService.$transaction.mockImplementation(
+      (
+        callback: (database: typeof mockDatabaseService) => unknown,
+      ): unknown => {
+        return callback(mockDatabaseService);
+      },
+    );
+
+    await service.addManyIngredients(cocktailId, ingredients);
+
+    expect(mockDatabaseService.$transaction).toHaveBeenCalled();
+    expect(
+      mockDatabaseService.ingredientCocktail.deleteMany,
+    ).toHaveBeenCalledWith({ where: { cocktailId } });
+    expect(mockDatabaseService.ingredientCocktail.create).toHaveBeenCalledTimes(
+      ingredients.length,
+    );
   });
 });
