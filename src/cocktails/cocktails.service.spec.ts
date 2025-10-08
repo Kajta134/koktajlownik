@@ -299,20 +299,16 @@ describe("CocktailsService", () => {
       updatedAt: new Date(),
     });
 
-    mockDatabaseService.ingredient.findUnique.mockResolvedValue(
-      ({ where: { id: number } }) => {
-        return {
-          id: 1,
-          name: "Rum",
-          description: "A type of liquor",
-          percentage: 40,
-          imageUrl: "http://example.com/rum.jpg",
-          alcoholic: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        };
-      },
-    );
+    mockDatabaseService.ingredient.findUnique.mockResolvedValue({
+      id: 1,
+      name: "Rum",
+      description: "A type of liquor",
+      percentage: 40,
+      imageUrl: "http://example.com/rum.jpg",
+      alcoholic: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
 
     mockDatabaseService.ingredientCocktail.create.mockResolvedValue({});
 

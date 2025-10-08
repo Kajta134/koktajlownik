@@ -1,9 +1,9 @@
 import type { Cocktail } from "generated/prisma/wasm";
 import { AppModule } from "src/app.module";
-import { CreateCocktailDto } from "src/cocktails/dto/create-cocktail.dto";
+import type { CreateCocktailDto } from "src/cocktails/dto/create-cocktail.dto";
 import type { FilterCocktailDto } from "src/cocktails/dto/filter-cocktail.dto";
-import { ResponseCocktailDto } from "src/cocktails/dto/responce-cocktail.dto";
-import { UpdateAmountDto } from "src/cocktails/dto/update-amount.dto";
+import type { ResponseCocktailDto } from "src/cocktails/dto/responce-cocktail.dto";
+import type { UpdateAmountDto } from "src/cocktails/dto/update-amount.dto";
 import request from "supertest";
 import type { App } from "supertest/types";
 
