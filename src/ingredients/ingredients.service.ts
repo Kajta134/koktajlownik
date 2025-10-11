@@ -16,11 +16,10 @@ export class IngredientsService {
   constructor(private database: DatabaseService) {}
 
   async create(createIngredientDto: CreateIngredientDto): Promise<Ingredient> {
-    if (
-      (await this.database.ingredient.findFirst({
-        where: { name: createIngredientDto.name },
-      })) != null
-    ) {
+    const ingredient = await this.database.ingredient.findUnique({
+      where: { name: createIngredientDto.name },
+    });
+    if (ingredient !== null) {
       throw new ConflictException("Ingredient with this name already exists");
     }
 
@@ -61,18 +60,12 @@ export class IngredientsService {
   }
 
   async findOne(id: number): Promise<Ingredient> {
-    const ingredient = await this.database.ingredient.findUnique({
-      where: { id },
-    });
-    if (ingredient === null) {
-      throw new NotFoundException(
-        `Ingredient with id ${id.toString()} not found`,
-      );
-    }
+    const ingredient = await this.findIngredientOrThrow(id);
     return ingredient;
   }
 
   async update(id: number, updateIngredientDto: UpdateIngredientDto) {
+    await this.findIngredientOrThrow(id);
     return this.database.ingredient.update({
       where: { id },
       data: {
@@ -86,8 +79,21 @@ export class IngredientsService {
   }
 
   async remove(id: number) {
+    await this.findIngredientOrThrow(id);
     return this.database.ingredient.delete({
       where: { id },
     });
+  }
+
+  private async findIngredientOrThrow(id: number) {
+    const ingredient = await this.database.ingredient.findUnique({
+      where: { id },
+    });
+    if (ingredient === null) {
+      throw new NotFoundException(
+        `Ingredient with id ${id.toString()} not found`,
+      );
+    }
+    return ingredient;
   }
 }

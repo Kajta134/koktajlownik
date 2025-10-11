@@ -59,7 +59,7 @@ describe("IngredientsService", () => {
 
       alcoholic: (ingredientData.percentage ?? 0) > 0,
     };
-    mockDatabaseService.ingredient.findFirst.mockResolvedValue(null);
+    mockDatabaseService.ingredient.findUnique.mockResolvedValue(null);
     mockDatabaseService.ingredient.create.mockResolvedValue(createdIngredient);
 
     const result = await service.create(ingredientData);
@@ -85,7 +85,7 @@ describe("IngredientsService", () => {
       imageUrl: "http://example.com/sugar.png",
     };
 
-    mockDatabaseService.ingredient.findFirst.mockResolvedValue({
+    mockDatabaseService.ingredient.findUnique.mockResolvedValue({
       id: 1,
       name: ingredientData.name,
       description: ingredientData.description,
@@ -100,7 +100,7 @@ describe("IngredientsService", () => {
       ConflictException,
     );
 
-    expect(mockDatabaseService.ingredient.findFirst).toHaveBeenCalledWith({
+    expect(mockDatabaseService.ingredient.findUnique).toHaveBeenCalledWith({
       where: { name: ingredientData.name },
     });
     expect(mockDatabaseService.ingredient.create).not.toHaveBeenCalled();
@@ -208,6 +208,9 @@ describe("IngredientsService", () => {
     };
 
     mockDatabaseService.ingredient.update.mockResolvedValue(updatedIngredient);
+    mockDatabaseService.ingredient.findUnique.mockResolvedValue(
+      updatedIngredient,
+    );
 
     const result = await service.update(ingredientId, updateData);
 
@@ -236,6 +239,9 @@ describe("IngredientsService", () => {
       updatedAt: new Date(),
       alcoholic: true,
     };
+    mockDatabaseService.ingredient.findUnique.mockResolvedValue(
+      deletedIngredient,
+    );
 
     mockDatabaseService.ingredient.delete.mockResolvedValue(deletedIngredient);
 

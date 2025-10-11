@@ -65,6 +65,10 @@ export class IngredientsController {
     status: 200,
     description: "The ingredient has been successfully retrieved.",
   })
+  @ApiResponse({
+    status: 404,
+    description: "ingredient with given id doesnt exists",
+  })
   async findOne(@Param("id", ParseIntPipe) id: number) {
     return this.ingredientsService.findOne(id);
   }
@@ -78,6 +82,10 @@ export class IngredientsController {
   @ApiResponse({
     status: 200,
     description: "The ingredient has been successfully updated.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "ingredient with given id doesnt exists",
   })
   async update(
     @Param("id", ParseIntPipe) id: number,
@@ -95,6 +103,10 @@ export class IngredientsController {
   @ApiResponse({
     status: 200,
     description: "The ingredient has been successfully deleted.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "ingredient with given id doesnt exists",
   })
   async remove(@Param("id", ParseIntPipe) id: number) {
     return this.ingredientsService.remove(id);
