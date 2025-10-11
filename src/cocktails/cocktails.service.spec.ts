@@ -286,15 +286,13 @@ describe("CocktailsService", () => {
       id: cocktailId,
       ...updateData,
       alcoholic: false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
     } as Cocktail;
 
     mockDatabaseService.cocktail.update.mockResolvedValue(updatedCocktail);
 
     const result = await service.update(cocktailId, updateData);
 
-    expect(result).toEqual(updatedCocktail);
+    expect(result).toMatchObject(updatedCocktail);
     expect(mockDatabaseService.cocktail.update).toHaveBeenCalledWith({
       where: { id: cocktailId },
       data: updateData,

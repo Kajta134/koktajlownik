@@ -45,16 +45,10 @@ export class CocktailsService {
       });
 
       for (const ingredient of createCocktailDto.ingredients) {
-        const foundIngredient: Ingredient | null =
-          await database.ingredient.findUnique({
-            where: { id: ingredient.id },
-          });
-
-        if (foundIngredient === null) {
-          throw new NotFoundException(
-            `Ingredient with id ${ingredient.id.toString()} not found`,
-          );
-        }
+        const foundIngredient = await this.getIngredientOrThrow(
+          database,
+          ingredient.id,
+        );
         await database.ingredientCocktail.create({
           data: {
             ingredientId: foundIngredient.id,
@@ -64,36 +58,21 @@ export class CocktailsService {
         });
       }
 
-      return await this.checkIfAlcoholic(database, cocktail.id);
+      return await this.updateCocktailAlcoholStatus(database, cocktail);
     });
-  }
-
-  private async checkIfAlcoholic(
-    database: PrismaClient,
-    cocktailId: number,
-  ): Promise<ResponseCocktailDto> {
-    const updatedCocktail: Cocktail = await database.cocktail.update({
-      where: { id: cocktailId },
-      data: {
-        alcoholic:
-          (await database.ingredientCocktail.findFirst({
-            where: {
-              cocktailId,
-              ingredient: { alcoholic: true },
-            },
-          })) !== null,
-      },
-    });
-
-    return mapCocktailToResponseDTO(cocktailId, updatedCocktail, database);
   }
 
   async findAll(query: FilterCocktailDto) {
     return this.database.cocktail.findMany({
       where: {
         ...(query.id !== undefined && { id: query.id }),
-        ...(query.name !== undefined && { name: { contains: query.name } }),
-        ...(query.category !== undefined && { category: query.category }),
+        ...(query.name !== undefined && {
+          name: { contains: query.name, mode: "insensitive" },
+        }),
+        ...(query.category !== undefined && {
+          category: query.category,
+          mode: "insensitive",
+        }),
         ...(query.alcoholic !== undefined && { alcoholic: query.alcoholic }),
         ...(query.createdAt !== undefined && { createdAt: query.createdAt }),
         ...(query.updatedAt !== undefined && { updatedAt: query.updatedAt }),
@@ -105,17 +84,13 @@ export class CocktailsService {
   }
 
   async findOne(id: number): Promise<ResponseCocktailDto> {
-    const cocktail: Cocktail | null = await this.database.cocktail.findUnique({
-      where: { id },
-    });
-    if (cocktail === null) {
-      throw new NotFoundException("Cocktail not found");
-    }
-    return await mapCocktailToResponseDTO(id, cocktail, this.database);
+    const cocktail: Cocktail | null = await this.getCocktailOrThrow(id);
+    return await this.mapCocktailToResponseDTO(cocktail, this.database);
   }
 
   async update(id: number, updateCocktailDto: UpdateCocktailDto) {
-    return this.database.cocktail.update({
+    await this.getCocktailOrThrow(id);
+    const cocktail = await this.database.cocktail.update({
       where: { id },
       data: {
         name: updateCocktailDto.name,
@@ -124,16 +99,11 @@ export class CocktailsService {
         imageUrl: updateCocktailDto.imageUrl,
       },
     });
+    return this.mapCocktailToResponseDTO(cocktail, this.database);
   }
 
   async remove(id: number) {
-    if (
-      (await this.database.cocktail.findUnique({
-        where: { id },
-      })) === null
-    ) {
-      throw new NotFoundException("Cocktail not found");
-    }
+    await this.getCocktailOrThrow(id);
     return this.database.cocktail.delete({
       where: { id },
     });
@@ -144,21 +114,14 @@ export class CocktailsService {
     ingredients: { id: number; amount: string }[],
   ) {
     return this.database.$transaction(async (database: PrismaClient) => {
-      const cocktail = await database.cocktail.findUnique({
-        where: { id: cocktailId },
-      });
-      if (cocktail === null) {
-        throw new NotFoundException("Cocktail not found");
-      }
+      const cocktail = await this.getCocktailOrThrow(cocktailId, database);
 
       await database.ingredientCocktail.deleteMany({
         where: { cocktailId },
       });
 
       for (const ingredient of ingredients) {
-        await database.ingredient.findUnique({
-          where: { id: ingredient.id },
-        });
+        await this.getIngredientOrThrow(database, ingredient.id);
 
         await database.ingredientCocktail.create({
           data: {
@@ -168,7 +131,7 @@ export class CocktailsService {
           },
         });
       }
-      return this.checkIfAlcoholic(database, cocktail.id);
+      return this.updateCocktailAlcoholStatus(database, cocktail);
     });
   }
 
@@ -177,16 +140,8 @@ export class CocktailsService {
     ingredientId: number,
     amount: string,
   ) {
-    const cocktail = await this.database.cocktail.findUnique({
-      where: { id: cocktailId },
-    });
-    if (cocktail === null) {
-      throw new NotFoundException("Cocktail not found");
-    }
-
-    await this.database.ingredient.findUnique({
-      where: { id: ingredientId },
-    });
+    const cocktail = await this.getCocktailOrThrow(cocktailId);
+    await this.getIngredientOrThrow(this.database, ingredientId);
     return this.database.$transaction(async (database: PrismaClient) => {
       await database.ingredientCocktail.create({
         data: {
@@ -195,7 +150,7 @@ export class CocktailsService {
           amount,
         },
       });
-      return this.checkIfAlcoholic(database, cocktail.id);
+      return this.updateCocktailAlcoholStatus(database, cocktail);
     });
   }
   async removeIngredient(cocktailId: number, ingredientId: number) {
@@ -221,38 +176,93 @@ export class CocktailsService {
           },
         },
       });
-      await this.checkIfAlcoholic(database, cocktailId);
+      const alcoholic = await this.checkIfAlcoholic(database, cocktailId);
+      await database.cocktail.update({
+        where: { id: cocktailId },
+        data: { alcoholic },
+      });
       return deleted;
     });
   }
-}
-async function mapCocktailToResponseDTO(
-  id: number,
-  cocktail: Cocktail,
-  database: PrismaClient,
-): Promise<ResponseCocktailDto> {
-  const ingredients = await database.ingredientCocktail.findMany({
-    where: { cocktailId: id },
-    include: { ingredient: true },
-  });
-  let mappedIngredients: IngredientResponseDTO[] = [];
 
-  mappedIngredients = ingredients.map((ic) => ({
-    id: ic.ingredient.id,
-    name: ic.ingredient.name,
-    amount: ic.amount,
-    alcoholic: ic.ingredient.alcoholic,
-    percentage: ic.ingredient.percentage,
-    imageUrl: ic.ingredient.imageUrl,
-  }));
+  private async getCocktailOrThrow(
+    id: number,
+    database: PrismaClient = this.database,
+  ): Promise<Cocktail> {
+    const cocktail: Cocktail | null = await database.cocktail.findUnique({
+      where: { id },
+    });
+    if (cocktail === null) {
+      throw new NotFoundException("Cocktail not found");
+    }
+    return cocktail;
+  }
 
-  return {
-    id: cocktail.id,
-    name: cocktail.name,
-    category: cocktail.category,
-    instructions: cocktail.instructions,
-    imageUrl: cocktail.imageUrl,
-    alcoholic: cocktail.alcoholic,
-    ingredients: mappedIngredients,
-  };
+  private async getIngredientOrThrow(
+    database: PrismaClient,
+    ingredientId: number,
+  ): Promise<Ingredient> {
+    const foundIngredient = await database.ingredient.findUnique({
+      where: { id: ingredientId },
+    });
+    if (foundIngredient === null) {
+      throw new NotFoundException(
+        `Ingredient with id ${ingredientId.toString()} not found`,
+      );
+    }
+    return foundIngredient;
+  }
+
+  private async updateCocktailAlcoholStatus(
+    database: PrismaClient,
+    cocktail: Cocktail,
+  ) {
+    const alcoholic = await this.checkIfAlcoholic(database, cocktail.id);
+    const updatedCocktail = await database.cocktail.update({
+      where: { id: cocktail.id },
+      data: { alcoholic },
+    });
+    return this.mapCocktailToResponseDTO(updatedCocktail, database);
+  }
+
+  private async checkIfAlcoholic(
+    database: PrismaClient,
+    cocktailId: number,
+  ): Promise<boolean> {
+    const ingredients = await database.ingredientCocktail.findFirst({
+      where: { cocktailId, ingredient: { alcoholic: true } },
+    });
+    return ingredients !== null;
+  }
+
+  private async mapCocktailToResponseDTO(
+    cocktail: Cocktail,
+    database: PrismaClient,
+  ): Promise<ResponseCocktailDto> {
+    const ingredients = await database.ingredientCocktail.findMany({
+      where: { cocktailId: cocktail.id },
+      include: { ingredient: true },
+    });
+
+    const mappedIngredients: IngredientResponseDTO[] = ingredients.map(
+      (ic) => ({
+        id: ic.ingredient.id,
+        name: ic.ingredient.name,
+        amount: ic.amount,
+        alcoholic: ic.ingredient.alcoholic,
+        percentage: ic.ingredient.percentage,
+        imageUrl: ic.ingredient.imageUrl,
+      }),
+    );
+
+    return {
+      id: cocktail.id,
+      name: cocktail.name,
+      category: cocktail.category,
+      instructions: cocktail.instructions,
+      imageUrl: cocktail.imageUrl,
+      alcoholic: cocktail.alcoholic,
+      ingredients: mappedIngredients,
+    };
+  }
 }
