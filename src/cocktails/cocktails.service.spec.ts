@@ -8,6 +8,7 @@ import { Test } from "@nestjs/testing";
 import { CocktailsService } from "./cocktails.service";
 import type { CreateCocktailDto } from "./dto/create-cocktail.dto";
 import type { FilterCocktailDto } from "./dto/filter-cocktail.dto";
+import type { ResponseCocktailDto } from "./dto/responce-cocktail.dto";
 
 describe("CocktailsService", () => {
   let service: CocktailsService;
@@ -89,6 +90,33 @@ describe("CocktailsService", () => {
 
     mockDatabaseService.cocktail.update.mockResolvedValue(createdCocktail);
     mockDatabaseService.ingredientCocktail.findFirst.mockResolvedValue(null);
+    const ingredients = [
+      {
+        id: 1,
+        amount: "50ml",
+        ingredient: {
+          id: 1,
+          name: "Rum",
+          alcoholic: true,
+          percentage: 40,
+          imageUrl: "",
+        },
+      },
+      {
+        id: 2,
+        amount: "30ml",
+        ingredient: {
+          id: 2,
+          name: "Mint",
+          alcoholic: false,
+          percentage: 0,
+          imageUrl: "",
+        },
+      },
+    ];
+    mockDatabaseService.ingredientCocktail.findMany.mockResolvedValue(
+      ingredients,
+    );
 
     const result = await service.create(dto);
 
@@ -106,7 +134,22 @@ describe("CocktailsService", () => {
       dto.ingredients.length,
     );
 
-    expect(result).toEqual(createdCocktail);
+    expect(result).toEqual({
+      id: createdCocktail.id,
+      name: createdCocktail.name,
+      category: createdCocktail.category,
+      instructions: createdCocktail.instructions,
+      imageUrl: createdCocktail.imageUrl,
+      alcoholic: createdCocktail.alcoholic,
+      ingredients: ingredients.map((ing) => ({
+        id: ing.ingredient.id,
+        name: ing.ingredient.name,
+        amount: ing.amount,
+        alcoholic: ing.ingredient.alcoholic,
+        percentage: ing.ingredient.percentage,
+        imageUrl: ing.ingredient.imageUrl,
+      })),
+    } as ResponseCocktailDto);
   });
 
   it("should call findAll method", async () => {

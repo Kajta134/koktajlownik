@@ -3,7 +3,7 @@ import { IsArray, IsString } from "class-validator";
 
 import { ApiProperty } from "@nestjs/swagger";
 
-class IngredientDto {
+class AddIngredientDto {
   @ApiProperty()
   @IsString()
   id: number;
@@ -13,9 +13,9 @@ class IngredientDto {
   amount: string;
 }
 
-export class UpdateCocktailIngredientsDto {
-  @ApiProperty({ type: IngredientDto, isArray: true })
+export class UpdateManyIngredientsDto {
+  @ApiProperty({ type: AddIngredientDto, isArray: true })
   @IsArray()
-  @Type(() => IngredientDto)
-  ingredients: IngredientDto[];
+  @Type(() => AddIngredientDto)
+  ingredients: AddIngredientDto[];
 }

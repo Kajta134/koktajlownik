@@ -21,7 +21,7 @@ import { FilterCocktailDto } from "./dto/filter-cocktail.dto";
 import { ResponseCocktailDto } from "./dto/responce-cocktail.dto";
 import { UpdateAmountDto } from "./dto/update-amount.dto";
 import { UpdateCocktailDto } from "./dto/update-cocktail.dto";
-import { UpdateCocktailIngredientsDto } from "./dto/update-coctail-ingredients.dto";
+import { UpdateManyIngredientsDto } from "./dto/update-coctail-ingredients.dto";
 
 @Controller("cocktails")
 @ApiTags("Cocktails")
@@ -140,7 +140,7 @@ export class CocktailsController {
   async addManyIngredients(
     @Param("id", ParseIntPipe) cocktailId: number,
     @Body()
-    ingredients: UpdateCocktailIngredientsDto,
+    ingredients: UpdateManyIngredientsDto,
   ) {
     return this.cocktailsService.addManyIngredients(
       cocktailId,

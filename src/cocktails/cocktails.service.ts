@@ -71,8 +71,8 @@ export class CocktailsService {
   private async checkIfAlcoholic(
     database: PrismaClient,
     cocktailId: number,
-  ): Promise<Cocktail> {
-    return database.cocktail.update({
+  ): Promise<ResponseCocktailDto> {
+    const updatedCocktail: Cocktail = await database.cocktail.update({
       where: { id: cocktailId },
       data: {
         alcoholic:
@@ -84,6 +84,8 @@ export class CocktailsService {
           })) !== null,
       },
     });
+
+    return mapCocktailToResponseDTO(cocktailId, updatedCocktail, database);
   }
 
   async findAll(query: FilterCocktailDto) {
@@ -109,30 +111,7 @@ export class CocktailsService {
     if (cocktail === null) {
       throw new NotFoundException("Cocktail not found");
     }
-    const ingredients = await this.database.ingredientCocktail.findMany({
-      where: { cocktailId: id },
-      include: { ingredient: true },
-    });
-    let mappedIngredients: IngredientResponseDTO[] = [];
-    if (ingredients.length > 0) {
-      mappedIngredients = ingredients.map((ic) => ({
-        id: ic.ingredient.id,
-        name: ic.ingredient.name,
-        amount: ic.amount,
-        alcoholic: ic.ingredient.alcoholic,
-        percentage: ic.ingredient.percentage,
-        imageUrl: ic.ingredient.imageUrl,
-      }));
-    }
-    return {
-      id: cocktail.id,
-      name: cocktail.name,
-      category: cocktail.category,
-      instructions: cocktail.instructions,
-      imageUrl: cocktail.imageUrl,
-      alcoholic: cocktail.alcoholic,
-      ingredients: mappedIngredients,
-    };
+    return await mapCocktailToResponseDTO(id, cocktail, this.database);
   }
 
   async update(id: number, updateCocktailDto: UpdateCocktailDto) {
@@ -246,4 +225,34 @@ export class CocktailsService {
       return deleted;
     });
   }
+}
+async function mapCocktailToResponseDTO(
+  id: number,
+  cocktail: Cocktail,
+  database: PrismaClient,
+): Promise<ResponseCocktailDto> {
+  const ingredients = await database.ingredientCocktail.findMany({
+    where: { cocktailId: id },
+    include: { ingredient: true },
+  });
+  let mappedIngredients: IngredientResponseDTO[] = [];
+
+  mappedIngredients = ingredients.map((ic) => ({
+    id: ic.ingredient.id,
+    name: ic.ingredient.name,
+    amount: ic.amount,
+    alcoholic: ic.ingredient.alcoholic,
+    percentage: ic.ingredient.percentage,
+    imageUrl: ic.ingredient.imageUrl,
+  }));
+
+  return {
+    id: cocktail.id,
+    name: cocktail.name,
+    category: cocktail.category,
+    instructions: cocktail.instructions,
+    imageUrl: cocktail.imageUrl,
+    alcoholic: cocktail.alcoholic,
+    ingredients: mappedIngredients,
+  };
 }

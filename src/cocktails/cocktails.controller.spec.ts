@@ -5,7 +5,7 @@ import { CocktailsController } from "./cocktails.controller";
 import { CocktailsService } from "./cocktails.service";
 import type { FilterCocktailDto } from "./dto/filter-cocktail.dto";
 import type { UpdateAmountDto } from "./dto/update-amount.dto";
-import type { UpdateCocktailIngredientsDto } from "./dto/update-coctail-ingredients.dto";
+import type { UpdateManyIngredientsDto } from "./dto/update-coctail-ingredients.dto";
 
 describe("CocktailsController", () => {
   let controller: CocktailsController;
@@ -165,7 +165,7 @@ describe("CocktailsController", () => {
 
   it("should add multiple ingredients to a cocktail", async () => {
     const cocktailId = 1;
-    const ingredientsData: UpdateCocktailIngredientsDto = {
+    const ingredientsData: UpdateManyIngredientsDto = {
       ingredients: [
         { id: 1, amount: "50ml" },
         { id: 2, amount: "30ml" },
