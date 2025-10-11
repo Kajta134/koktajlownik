@@ -20,7 +20,7 @@ export class IngredientsService {
       where: { name: createIngredientDto.name },
     });
     if (ingredient !== null) {
-      throw new ConflictException("Ingredient with this name already exists");
+      throw new ConflictException("Ingredient with this name already exist");
     }
 
     return this.database.ingredient.create({

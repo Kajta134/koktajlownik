@@ -1,5 +1,3 @@
-import { IngredientCocktail } from "@prisma/client";
-
 import {
   Body,
   Controller,
@@ -192,7 +190,7 @@ export class CocktailsController {
   async removeIngredient(
     @Param("id", ParseIntPipe) cocktailId: number,
     @Param("ingredientId", ParseIntPipe) ingredientId: number,
-  ): Promise<IngredientCocktail> {
+  ) {
     return this.cocktailsService.removeIngredient(cocktailId, ingredientId);
   }
 }

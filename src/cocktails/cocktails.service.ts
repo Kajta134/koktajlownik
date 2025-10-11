@@ -62,7 +62,7 @@ export class CocktailsService {
     });
   }
 
-  async findAll(query: FilterCocktailDto) {
+  async findAll(query: FilterCocktailDto): Promise<Cocktail[]> {
     return this.database.cocktail.findMany({
       where: {
         ...(query.id !== undefined && { id: query.id }),

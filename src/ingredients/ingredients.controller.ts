@@ -101,12 +101,12 @@ export class IngredientsController {
     description: "Delete an ingredient from the database.",
   })
   @ApiResponse({
-    status: 200,
+    status: 204,
     description: "The ingredient has been successfully deleted.",
   })
   @ApiResponse({
     status: 404,
-    description: "ingredient with given id doesnt exists",
+    description: "ingredient with given id doesnt exist",
   })
   async remove(@Param("id", ParseIntPipe) id: number) {
     return this.ingredientsService.remove(id);
