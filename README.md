@@ -66,4 +66,4 @@ npm run start:dev
 
 ## Database setup
 
-![alt text](databse-setup.png)
+![alt text](./database-setup.png)
