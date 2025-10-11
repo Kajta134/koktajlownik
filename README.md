@@ -9,6 +9,7 @@ A RESTful API built with **NestJS** for managing cocktails and their ingredients
 - [Features](#features)
 - [Technologies](#technologies)
 - [Installation](#installation)
+- [Database setup](#database-setup)
 
 ---
 
@@ -62,3 +63,7 @@ npm run start:dev
 ```
 
 6.Access API documentation at: http://localhost:3000/api (Swagger UI)
+
+## Database setup
+
+![alt text](databse-setup.png)

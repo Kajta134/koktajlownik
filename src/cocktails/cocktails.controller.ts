@@ -124,7 +124,8 @@ export class CocktailsController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: "Add multiple ingredients to cocktail",
-    description: "Add multiple ingredients to an existing cocktail.",
+    description:
+      "Add multiple ingredients to an existing cocktail. And delete old ones.",
   })
   @ApiResponse({
     status: 201,
