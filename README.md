@@ -9,7 +9,7 @@ A RESTful API built with **NestJS** for managing cocktails and their ingredients
 - [Features](#features)
 - [Technologies](#technologies)
 - [Installation](#installation)
-- [Database setup](#database-setup)
+- [Database design](#database-design)
 
 ---
 
@@ -50,10 +50,18 @@ npm install
 
 3.Configure your database connection in .env.
 
-4.Run database migrations:
+```bash
+DATABASE_URL="postgresql://username:password@localhost:5432/koktajlownik"
+```
+
+4.Setup database:
 
 ```bash
+npx prisma generate
+
 npx prisma migrate dev
+
+npx prisma db seed
 ```
 
 5.Start the development server:
@@ -62,8 +70,8 @@ npx prisma migrate dev
 npm run start:dev
 ```
 
-6.Access API documentation at: http://localhost:3000/api (Swagger UI)
+6.Access API documentation at: http://localhost:5000/api (Swagger UI)
 
-## Database setup
+## Database design
 
 ![alt text](./database-setup.png)
